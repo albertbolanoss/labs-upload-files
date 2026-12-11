@@ -27,10 +27,12 @@ coverage, ESLint and Prettier; GitHub Actions; the npm CLI.
   - [ ] T3: TBD, covering AC4. Unit tests can't exercise GitHub Actions, and manual GitHub checks
         weren't selected. So far, the only evidence planned is the implementation PR's own CI run,
         which shows the four checks on a pull request to `main`.
-- [ ] F4: Repository settings, done by the owner: review the repository history, then make the
-      repository public; protect `main` against direct and force pushes, and require the four F3
-      checks and one approving review (approver TBD); allow rebase merging only, and delete head
-      branches after merge.
+- [ ] F4: Repository settings, done by the owner. Already done on 2026-12-10: the repository is
+      public, and the ruleset `main_branch_protecting` on `main` blocks deletion and force pushes,
+      requires a pull request (so no direct pushes) and allows only rebase merges. Remaining: add
+      the four F3 checks to the ruleset as required status checks; set the required approving
+      reviews (0 today, one in `tech-stack.md`; approver TBD); and turn on deleting head branches
+      after merge.
   - [ ] T4: TBD, covering AC5. Branch protection is GitHub repository state, which unit tests can't
         reach, and manual GitHub checks weren't selected.
 - [ ] F5: Add `.github/workflows/release.yml`, triggered only by pushing a `v*` tag: `npm ci`, the
@@ -61,8 +63,8 @@ coverage, ESLint and Prettier; GitHub Actions; the npm CLI.
 
 - F1 → F2 → F3: the CI jobs call the npm scripts from F1 and F2.
 - F3's workflow runs on the implementation PR itself, so that PR is the first one its checks gate.
-- F4 after F3's checks have reported at least once, because GitHub offers a check as required only
-  after it has run, and after the owner makes the repository public and settles who approves.
+- F4's remaining settings after F3's checks have reported at least once, because GitHub offers a
+  check as required only after it has run, and once the owner settles who approves.
 - F5 after F1 (it needs a build) and once the npm package name, account and publish credential are
   settled. The pre-release tag goes on a commit that is already on `main`.
 - F6 and F7 after F2 (they need Vitest); they don't depend on F3 to F5.
@@ -70,11 +72,11 @@ coverage, ESLint and Prettier; GitHub Actions; the npm CLI.
 
 ## Risks
 
-- **Going public is hard to undo.** Making the repository public exposes its whole history, and npm
-  limits unpublishing. Review the history before switching, and publish only a pre-release in this
-  phase.
-- **Review deadlock.** With one approving review required and a single collaborator, no pull request
-  can merge until the approver TBD is settled.
+- **Public can't be taken back.** The repository is already public, so its whole history is
+  visible, and npm limits unpublishing. Publish only a pre-release in this phase.
+- **Approvals.** The ruleset requires 0 approvals, so nothing enforces the one approving review in
+  `tech-stack.md` yet, and requiring one with a single collaborator would block every pull request
+  until the approver TBD is settled.
 - **The coverage gate passes trivially at first.** While `src/` holds only a placeholder, there are
   no statements to measure and the gate reports 100%, so a misconfigured gate (a wrong include path,
   for example) would go unnoticed until Phase 1. T2 asserts the configuration to catch that.

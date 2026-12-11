@@ -61,11 +61,11 @@ bombs.
 
 ## Key decisions
 
-- Repository visibility and registry: make the repository public and publish to the public npm
-  registry, npmjs.com (user decision). This settles the conflict between `tech-stack.md` ("publico
-  npm package") and `roadmap.md` ("the private registry"). It also makes branch protection
-  possible: on this private repository and the current plan, GitHub refuses it with "Upgrade to
-  GitHub Pro or make this repository public to enable this feature."
+- Repository visibility and registry: a public repository and a public package on the npm registry,
+  npmjs.com (user decision). This settles the conflict between `tech-stack.md` ("publico npm
+  package") and `roadmap.md` ("the private registry"). It also makes branch protection possible:
+  while the repository was private, GitHub refused it with "Upgrade to GitHub Pro or make this
+  repository public to enable this feature." The owner made the repository public on 2026-12-10.
 - Module format: ESM-only (user decision). CommonJS sites on Node.js 22.12 or later can still
   `require()` the package, as long as neither it nor its dependencies use top-level `await`.
 - Build tool: plain `tsc`, emitting JavaScript and type declarations (user decision, chosen together
@@ -90,9 +90,10 @@ bombs.
   npm scripts.
 - A GitHub Actions CI workflow on pull requests to `main`, with the four checks from
   `tech-stack.md`.
-- Repository settings, done by the owner: make the repository public, then protect `main` (no direct
-  or force pushes, the four checks required, one approving review), allow rebase merging only, and
-  delete head branches after merge.
+- Repository settings, done by the owner. Already done on 2026-12-10: the repository is public, and
+  the ruleset `main_branch_protecting` on `main` blocks deletion and force pushes, requires a pull
+  request and allows only rebase merges. Still to do: require the four checks, set the approving
+  review that the approver TBD settles, and delete head branches after merge.
 - A release workflow on `v*` tags that publishes to npmjs.com, and one pre-release published through
   it.
 - A committed fixtures folder with an oversized-file builder, a decompression-bomb builder and their
@@ -121,10 +122,11 @@ bombs.
 - TBD: How AC4 to AC7 are shown to hold. Unit tests can't reach GitHub Actions, repository settings
   or npmjs.com, and manual GitHub checks weren't selected; the only evidence planned so far is the
   implementation PR's own CI run and the release workflow's run.
-- TBD: Who gives the one approving review. albertbolanoss is the only collaborator, and GitHub
-  doesn't let the author of a pull request approve it: add a second collaborator with write access,
-  or let the owner bypass the review for pull requests only (a repository ruleset). Until this is
-  settled, no pull request to `main` can merge once protection is on.
+- TBD: Who gives the one approving review. The `main_branch_protecting` ruleset requires 0 approvals
+  today, while `tech-stack.md` asks for at least one. albertbolanoss is the only collaborator, and
+  GitHub doesn't let the author of a pull request approve it, so requiring one now would block every
+  pull request. Options: add a second collaborator with write access, let the owner bypass the
+  review for pull requests only, or keep 0 and amend `tech-stack.md` and `roadmap.md`.
 - TBD: The exact `engines.node` floor: at least 22.12, or Node.js 24 instead, since LTS support for
   Node.js 22 ends in April 2027.
 - TBD: The npm package name and owner: the unscoped `labs-upload-files` (the name in `mission.md`)
